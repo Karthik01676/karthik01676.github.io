@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>T. Karthik — Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-void: #0e1116;
+    --bg-panel: #151a21;
+    --bg-panel-2: #1a212b;
+    --bg-active: #1f2733;
+    --border: #262e3a;
+    --text-main: #d3dae3;
+    --text-dim: #6b7686;
+    --text-faint: #454f5e;
+    --accent-fn: #6fb3ff;
+    --accent-str: #8fd19e;
+    --accent-key: #c9a4ff;
+    --accent-warn: #e8b968;
+    --accent-tag: #ff9d7a;
+    --font-mono: 'JetBrains Mono', monospace;
+    --font-sans: 'Inter', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg-void);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ===== Top titlebar ===== */
+  .titlebar {
+    height: 38px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .dot { width: 11px; height: 11px; border-radius: 50%; }
+  .dot.red { background: #ff5f56; }
+  .dot.yellow { background: #ffbd2e; }
+  .dot.green { background: #27c93f; }
+  .titlebar-label {
+    margin-left: 14px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  /* ===== App shell ===== */
+  .app {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+  }
+
+  /* ===== Sidebar ===== */
+  .sidebar {
+    width: 240px;
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    flex-shrink: 0;
+    padding: 18px 0;
+    overflow-y: auto;
+  }
+  .sidebar-heading {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    color: var(--text-faint);
+    padding: 0 18px 10px;
+    text-transform: uppercase;
+  }
+  .tree-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 18px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text-dim);
+    cursor: pointer;
+    border-left: 2px solid transparent;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .tree-item:hover { background: var(--bg-panel-2); color: var(--text-main); }
+  .tree-item.active {
+    background: var(--bg-active);
+    color: var(--text-main);
+    border-left-color: var(--accent-fn);
+  }
+  .tree-item .icon { opacity: 0.75; font-size: 12px; width: 14px; text-align: center; }
+  .tree-folder {
+    padding: 6px 18px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .tree-children { padding-left: 12px; }
+
+  .sidebar-footer {
+    margin-top: 24px;
+    padding: 14px 18px 0;
+    border-top: 1px solid var(--border);
+  }
+  .social-row { display: flex; gap: 14px; margin-top: 10px; }
+  .social-row a {
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-decoration: none;
+    border-bottom: 1px dashed var(--text-faint);
+    padding-bottom: 1px;
+  }
+  .social-row a:hover { color: var(--accent-fn); border-color: var(--accent-fn); }
+
+  /* ===== Editor area ===== */
+  .editor-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .tabs {
+    display: flex;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    flex-shrink: 0;
+  }
+  .tab {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--text-dim);
+    padding: 10px 16px;
+    border-right: 1px solid var(--border);
+    cursor: pointer;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .tab .icon { font-size: 11px; opacity: 0.8; }
+  .tab.active {
+    background: var(--bg-void);
+    color: var(--text-main);
+    border-top: 2px solid var(--accent-fn);
+    padding-top: 8px;
+  }
+  .tab:not(.active):hover { color: var(--text-main); }
+
+  .pane-wrap {
+    flex: 1;
+    overflow-y: auto;
+    background: var(--bg-void);
+  }
+  .pane {
+    display: none;
+    padding: 28px 40px 60px;
+    max-width: 880px;
+  }
+  .pane.active { display: block; }
+
+  .code-line {
+    display: flex;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.85;
+  }
+  .ln {
+    width: 34px;
+    flex-shrink: 0;
+    color: var(--text-faint);
+    text-align: right;
+    padding-right: 16px;
+    user-select: none;
+  }
+  .code-content { flex: 1; }
+  .c-comment { color: var(--text-dim); }
+  .c-key { color: var(--accent-key); }
+  .c-fn { color: var(--accent-fn); }
+  .c-str { color: var(--accent-str); }
+  .c-warn { color: var(--accent-warn); }
+  .c-tag { color: var(--accent-tag); }
+  .c-plain { color: var(--text-main); }
+  .indent { padding-left: 2ch; }
+  .indent2 { padding-left: 4ch; }
+
+  .prose-block {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--text-main);
+    padding: 4px 0 4px 50px;
+  }
+  .prose-block p { margin-bottom: 12px; }
+  .prose-block strong { color: #fff; font-weight: 600; }
+
+  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; padding-left: 50px; margin: 14px 0 4px; }
+  .badge {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent-warn);
+    background: rgba(232,185,104,0.08);
+    border: 1px solid rgba(232,185,104,0.25);
+    padding: 4px 10px;
+    border-radius: 3px;
+  }
+
+  .proj-card {
+    margin: 20px 0 20px 50px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg-panel);
+    overflow: hidden;
+  }
+  .proj-head {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .proj-name { font-family: var(--font-mono); font-size: 14.5px; color: #fff; font-weight: 600; }
+  .proj-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .proj-tag {
+    font-family: var(--font-mono); font-size: 10.5px; color: var(--text-dim);
+    background: var(--bg-panel-2); padding: 2px 7px; border-radius: 3px;
+  }
+  .proj-body { padding: 14px 18px; font-size: 14px; line-height: 1.65; color: var(--text-dim); }
+  .proj-body strong { color: var(--text-main); }
+  .proj-links { padding: 0 18px 16px; display: flex; gap: 14px; }
+  .proj-links a {
+    font-family: var(--font-mono); font-size: 12.5px;
+    color: var(--accent-fn); text-decoration: none;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .proj-links a:hover { text-decoration: underline; }
+
+  .hero {
+    padding-left: 50px;
+    margin-bottom: 6px;
+  }
+  .hero h1 {
+    font-family: var(--font-mono);
+    font-size: 30px;
+    color: #fff;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .hero .role {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--accent-fn);
+    margin-top: 6px;
+  }
+  .cursor-blink {
+    display: inline-block;
+    width: 8px; height: 17px;
+    background: var(--accent-fn);
+    margin-left: 3px;
+    animation: blink 1s step-end infinite;
+    vertical-align: text-bottom;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* skills.json style */
+  .json-key { color: var(--accent-fn); }
+  .json-str { color: var(--accent-str); }
+  .json-punc { color: var(--text-dim); }
+
+  /* contact.md */
+  .contact-link-row {
+    padding-left: 50px;
+    margin: 6px 0;
+    font-family: var(--font-mono);
+    font-size: 14px;
+  }
+  .contact-link-row a { color: var(--accent-fn); text-decoration: none; }
+  .contact-link-row a:hover { text-decoration: underline; }
+  .contact-label { color: var(--text-dim); display: inline-block; width: 90px; }
+
+  /* ===== Status bar ===== */
+  .statusbar {
+    height: 26px;
+    background: #10151c;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    flex-shrink: 0;
+  }
+  .statusbar .left, .statusbar .right { display: flex; gap: 16px; }
+
+  /* ===== Mobile ===== */
+  @media (max-width: 760px) {
+    .app { flex-direction: column; }
+    .sidebar {
+      width: 100%;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+      max-height: 220px;
+    }
+    .pane { padding: 20px 16px 50px; }
+    .hero, .prose-block, .badge-row, .proj-card, .contact-link-row { padding-left: 12px; margin-left: 0; }
+    .code-line { font-size: 13px; }
+    .hero h1 { font-size: 24px; }
+    .statusbar { flex-wrap: wrap; height: auto; padding: 6px 14px; gap: 4px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="titlebar">
+    <div class="dot red"></div>
+    <div class="dot yellow"></div>
+    <div class="dot green"></div>
+    <span class="titlebar-label">karthik-portfolio — Visual Studio Code</span>
+  </div>
+
+  <div class="app">
+    <!-- SIDEBAR -->
+    <nav class="sidebar">
+      <div class="sidebar-heading">Explorer</div>
+      <div class="tree-item active" data-target="about" onclick="openFile('about', this)">
+        <span class="icon">🐍</span> about.py
+      </div>
+      <div class="tree-item" data-target="skills" onclick="openFile('skills', this)">
+        <span class="icon">{ }</span> skills.json
+      </div>
+      <div class="tree-folder"><span>📁</span> projects</div>
+      <div class="tree-children">
+        <div class="tree-item" data-target="proj_api" onclick="openFile('proj_api', this)">
+          <span class="icon">·</span> task_manager_api.py
+        </div>
+        <div class="tree-item" data-target="proj_scraper" onclick="openFile('proj_scraper', this)">
+          <span class="icon">·</span> data_pipeline.py
+        </div>
+        <div class="tree-item" data-target="proj_vuln" onclick="openFile('proj_vuln', this)">
+          <span class="icon">·</span> security_writeup.md
+        </div>
+        <div class="tree-item" data-target="proj_chatbot" onclick="openFile('proj_chatbot', this)">
+          <span class="icon">·</span> claude_chatbot.py
+        </div>
+      </div>
+      <div class="tree-item" data-target="contact" onclick="openFile('contact', this)">
+        <span class="icon">✉</span> contact.md
+      </div>
+
+      <div class="sidebar-footer">
+        <div style="font-family: var(--font-mono); font-size: 11px; color: var(--text-faint);">connect</div>
+        <div class="social-row">
+          <a href="https://github.com/Karthik01676" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://www.linkedin.com/in/karthik-thalla-507268279" target="_blank" rel="noopener">LinkedIn</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- EDITOR -->
+    <div class="editor-area">
+      <div class="tabs" id="tabs">
+        <div class="tab active" data-target="about" onclick="openFile('about', document.querySelector('.tree-item[data-target=about]'))"><span class="icon">🐍</span>about.py</div>
+      </div>
+
+      <div class="pane-wrap">
+
+        <!-- ABOUT -->
+        <section class="pane active" id="pane-about">
+          <div class="hero">
+            <h1>T. Karthik<span class="cursor-blink"></span></h1>
+            <div class="role">Aspiring Python / Software Developer · Cybersecurity Enthusiast</div>
+          </div>
+
+          <div style="height:18px;"></div>
+
+          <div class="code-line"><span class="ln">1</span><span class="code-content c-key">class</span> <span class="code-content c-fn">Karthik</span><span class="code-content c-plain">:</span></div>
+          <div class="code-line"><span class="ln">2</span><span class="code-content indent c-comment">"""BCA/BSc IT student, building real things instead of waiting for one."""</span></div>
+          <div class="code-line"><span class="ln">3</span></div>
+          <div class="code-line"><span class="ln">4</span><span class="code-content indent c-key">def</span> <span class="code-content c-fn">__init__</span><span class="code-content c-plain">(self):</span></div>
+          <div class="code-line"><span class="ln">5</span><span class="code-content indent2 c-plain">self.focus = </span><span class="code-content c-str">"backend development"</span></div>
+          <div class="code-line"><span class="ln">6</span><span class="code-content indent2 c-plain">self.also_learning = </span><span class="code-content c-str">"ethical hacking"</span></div>
+          <div class="code-line"><span class="ln">7</span><span class="code-content indent2 c-plain">self.status = </span><span class="code-content c-str">"open to opportunities"</span></div>
+
+          <div class="prose-block">
+            <p>I'm a fresher, which means no job title yet — but not no work. I taught myself to build backend systems from the ground up: authentication, databases, deployment, and the security thinking that should sit underneath all of it.</p>
+            <p>Rather than list what I've studied, this site is built the way I actually work — open the folder on the left to look through what I've shipped.</p>
+          </div>
+
+          <div class="badge-row">
+            <span class="badge">Python</span>
+            <span class="badge">FastAPI</span>
+            <span class="badge">SQL</span>
+            <span class="badge">Git / GitHub Actions</span>
+            <span class="badge">Docker</span>
+            <span class="badge">Flask</span>
+            <span class="badge">Linux basics</span>
+          </div>
+        </section>
+
+        <!-- SKILLS -->
+        <section class="pane" id="pane-skills">
+          <div class="code-line"><span class="ln">1</span><span class="code-content c-plain">{</span></div>
+          <div class="code-line"><span class="ln">2</span><span class="code-content indent json-key">"languages"</span><span class="code-content json-punc">: [</span><span class="code-content json-str">"Python"</span><span class="code-content json-punc">, </span><span class="code-content json-str">"SQL"</span><span class="code-content json-punc">, </span><span class="code-content json-str">"HTML/CSS"</span><span class="code-content json-punc">],</span></div>
+          <div class="code-line"><span class="ln">3</span><span class="code-content indent json-key">"backend"</span><span class="code-content json-punc">: [</span><span class="code-content json-str">"FastAPI"</span><span class="code-content json-punc">, </span><span class="code-content json-str">"Flask"</span><span class="code-content json-punc">, </span><span class="code-content json-str">"SQLAlchemy"</span><span class="code-content json-punc">, </span><span class="code-content json-str">"JWT auth"</span><span class="code-content json-punc">, </span><span class="code-content json-str">"REST API design"</span><span class="code-content json-punc">],</span></div>
+          <div class="code-line"><span class="ln">4</span><span class="code-content indent json-key">"data"</span><span class="code-content json-punc">: [</span><span class="code-content json-str">"pandas"</span><span class="code-content json-punc">, </span><span class="code-content json-str">"BeautifulSoup"</span><span class="code-content json-punc">, </span><span class="code-content json-str">"SQLite"</span><span class="code-content json-punc">, </span><span class="code-content json-str">"matplotlib"</span><span class="code-content json-punc">],</span></div>
+          <div class="code-line"><span class="ln">5</span><span class="code-content indent json-key">"security"</span><span class="code-content json-punc">: [</span><span class="code-content json-str">"SQL injection analysis"</span><span class="code-content json-punc">, </span><span class="code-content json-str">"XSS mitigation"</span><span class="code-content json-punc">, </span><span class="code-content json-str">"password hashing"</span><span class="code-content json-punc">, </span><span class="code-content json-str">"TryHackMe (learning)"</span><span class="code-content json-punc">],</span></div>
+          <div class="code-line"><span class="ln">6</span><span class="code-content indent json-key">"tooling"</span><span class="code-content json-punc">: [</span><span class="code-content json-str">"Git"</span><span class="code-content json-punc">, </span><span class="code-content json-str">"GitHub Actions (CI/CD)"</span><span class="code-content json-punc">, </span><span class="code-content json-str">"Docker"</span><span class="code-content json-punc">, </span><span class="code-content json-str">"pytest"</span><span class="code-content json-punc">, </span><span class="code-content json-str">"VS Code"</span><span class="code-content json-punc">, </span><span class="code-content json-str">"PowerShell"</span><span class="code-content json-punc">],</span></div>
+          <div class="code-line"><span class="ln">7</span><span class="code-content indent json-key">"currently_learning"</span><span class="code-content json-punc">: [</span><span class="code-content json-str">"Anthropic API"</span><span class="code-content json-punc">, </span><span class="code-content json-str">"cloud deployment"</span><span class="code-content json-punc">, </span><span class="code-content json-str">"offensive security fundamentals"</span><span class="code-content json-punc">]</span></div>
+          <div class="code-line"><span class="ln">8</span><span class="code-content c-plain">}</span></div>
+
+          <div class="prose-block">
+            <p>Everything above was learned by building the projects in this folder, not just watching tutorials — each one has working code and a public repo you can inspect.</p>
+          </div>
+        </section>
+
+        <!-- PROJECT: API -->
+        <section class="pane" id="pane-proj_api">
+          <div class="code-line"><span class="ln">1</span><span class="code-content c-comment"># task_manager_api.py</span></div>
+          <div class="code-line"><span class="ln">2</span><span class="code-content c-comment"># A JWT-secured REST API — the backbone pattern behind most real web apps.</span></div>
+
+          <div class="proj-card">
+            <div class="proj-head">
+              <div class="proj-name">Task Manager API</div>
+              <div class="proj-tags">
+                <span class="proj-tag">FastAPI</span>
+                <span class="proj-tag">SQLAlchemy</span>
+                <span class="proj-tag">JWT</span>
+                <span class="proj-tag">Docker</span>
+                <span class="proj-tag">pytest</span>
+              </div>
+            </div>
+            <div class="proj-body">
+              A REST API where users register, log in, and manage their own private tasks. Passwords are hashed with bcrypt, sessions are handled with JWT tokens, and every user's data is fully isolated from every other user's — the same authentication + authorization pattern that sits behind almost every real product. <strong>Covered by an automated pytest suite and a GitHub Actions CI/CD pipeline</strong> that lints and tests on every push, and packaged with Docker for consistent deployment anywhere.
+            </div>
+            <div class="proj-links">
+              <a href="https://github.com/Karthik01676/task-manager-api" target="_blank" rel="noopener">↗ View repository</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- PROJECT: scraper -->
+        <section class="pane" id="pane-proj_scraper">
+          <div class="code-line"><span class="ln">1</span><span class="code-content c-comment"># data_pipeline.py</span></div>
+          <div class="code-line"><span class="ln">2</span><span class="code-content c-comment"># Scrape → clean → store → visualize.</span></div>
+
+          <div class="proj-card">
+            <div class="proj-head">
+              <div class="proj-name">Web Scraper + Data Pipeline</div>
+              <div class="proj-tags">
+                <span class="proj-tag">BeautifulSoup</span>
+                <span class="proj-tag">pandas</span>
+                <span class="proj-tag">SQLite</span>
+                <span class="proj-tag">matplotlib</span>
+              </div>
+            </div>
+            <div class="proj-body">
+              A two-stage pipeline that scrapes structured listing data from the web, cleans and deduplicates it with pandas, persists it to a SQLite database, and generates summary charts automatically. Demonstrates the full path data actually takes in a real product — from messy source to something a dashboard could use.
+            </div>
+            <div class="proj-links">
+              <a href="https://github.com/Karthik01676" target="_blank" rel="noopener">↗ View repository</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- PROJECT: vuln app -->
+        <section class="pane" id="pane-proj_vuln">
+          <div class="code-line"><span class="ln">1</span><span class="code-content c-comment"># security_writeup.md</span></div>
+          <div class="code-line"><span class="ln">2</span><span class="code-content c-tag">## Vulnerable-app case study</span></div>
+
+          <div class="proj-card">
+            <div class="proj-head">
+              <div class="proj-name">Vulnerable Flask App — Security Case Study</div>
+              <div class="proj-tags">
+                <span class="proj-tag">Flask</span>
+                <span class="proj-tag">SQL Injection</span>
+                <span class="proj-tag">XSS</span>
+                <span class="proj-tag">Remediation</span>
+              </div>
+            </div>
+            <div class="proj-body">
+              I built a deliberately flawed login system with a real SQL injection hole and a reflected XSS bug, then wrote a full case study documenting how each one works, how to exploit them locally, and exactly how the fix closes the gap — parameterized queries, output escaping, and password hashing. This is the project I'm proudest of: it shows I think about <em>why</em> code is unsafe, not just that it runs.
+            </div>
+            <div class="proj-links">
+              <a href="https://github.com/Karthik01676" target="_blank" rel="noopener">↗ View repository + writeup</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- PROJECT: chatbot -->
+        <section class="pane" id="pane-proj_chatbot">
+          <div class="code-line"><span class="ln">1</span><span class="code-content c-comment"># claude_chatbot.py</span></div>
+          <div class="code-line"><span class="ln">2</span><span class="code-content c-comment"># My first project with the Anthropic API.</span></div>
+
+          <div class="proj-card">
+            <div class="proj-head">
+              <div class="proj-name">Multi-turn AI Chatbot</div>
+              <div class="proj-tags">
+                <span class="proj-tag">Anthropic API</span>
+                <span class="proj-tag">Python</span>
+              </div>
+            </div>
+            <div class="proj-body">
+              A command-line chatbot built on the Anthropic API that keeps track of conversation history across multiple turns — my entry point into working with LLM APIs directly, and the starting point for everything else I've built since.
+            </div>
+            <div class="proj-links">
+              <a href="https://github.com/Karthik01676" target="_blank" rel="noopener">↗ View repository</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- CONTACT -->
+        <section class="pane" id="pane-contact">
+          <div class="code-line"><span class="ln">1</span><span class="code-content c-tag"># Contact</span></div>
+          <div class="code-line"><span class="ln">2</span></div>
+          <div class="code-line"><span class="ln">3</span><span class="code-content c-comment">Open to Python / backend developer roles — reach out any of the ways below.</span></div>
+
+          <div style="height:16px;"></div>
+
+          <div class="contact-link-row"><span class="contact-label">email</span><a href="mailto:karthikthalla42@gmail.com">karthikthalla42@gmail.com</a></div>
+          <div class="contact-link-row"><span class="contact-label">github</span><a href="https://github.com/Karthik01676" target="_blank" rel="noopener">github.com/Karthik01676</a></div>
+          <div class="contact-link-row"><span class="contact-label">linkedin</span><a href="https://www.linkedin.com/in/karthik-thalla-507268279" target="_blank" rel="noopener">linkedin.com/in/karthik-thalla</a></div>
+
+          <div class="prose-block" style="padding-top:24px;">
+            <p>Thanks for reading this far — most portfolios get about ten seconds of attention. If you made it here, I'd genuinely like to hear from you.</p>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="statusbar">
+    <div class="left">
+      <span>⎇ main</span>
+      <span>✓ no problems</span>
+    </div>
+    <div class="right">
+      <span>UTF-8</span>
+      <span>Python</span>
+      <span id="statusFile">about.py</span>
+    </div>
+  </div>
+
+<script>
+  const fileMeta = {
+    about:        { tab: "about.py",              icon: "🐍" },
+    skills:       { tab: "skills.json",            icon: "{ }" },
+    proj_api:     { tab: "task_manager_api.py",    icon: "·" },
+    proj_scraper: { tab: "data_pipeline.py",       icon: "·" },
+    proj_vuln:    { tab: "security_writeup.md",    icon: "·" },
+    proj_chatbot: { tab: "claude_chatbot.py",      icon: "·" },
+    contact:      { tab: "contact.md",             icon: "✉" },
+  };
+
+  const openTabs = ["about"];
+
+  function renderTabs(activeKey) {
+    const tabsEl = document.getElementById("tabs");
+    tabsEl.innerHTML = "";
+    openTabs.forEach(key => {
+      const meta = fileMeta[key];
+      const tab = document.createElement("div");
+      tab.className = "tab" + (key === activeKey ? " active" : "");
+      tab.innerHTML = `<span class="icon">${meta.icon}</span>${meta.tab}`;
+      tab.onclick = () => openFile(key, document.querySelector(`.tree-item[data-target="${key}"]`));
+      tabsEl.appendChild(tab);
+    });
+  }
+
+  function openFile(key, sourceEl) {
+    document.querySelectorAll(".pane").forEach(p => p.classList.remove("active"));
+    document.getElementById("pane-" + key).classList.add("active");
+
+    document.querySelectorAll(".tree-item").forEach(el => el.classList.remove("active"));
+    if (sourceEl) sourceEl.classList.add("active");
+
+    if (!openTabs.includes(key)) openTabs.push(key);
+    renderTabs(key);
+
+    document.getElementById("statusFile").textContent = fileMeta[key].tab;
+  }
+</script>
+
+</body>
+</html>
